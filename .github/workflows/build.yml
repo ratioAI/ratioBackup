@@ -116,6 +116,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          python tools/check-wpf-keys.py 2>&1 | tee exe.log
           dotnet publish pc/RatioBackup.Tray/RatioBackup.Tray.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=0.${{ github.run_number }}.0 -o out 2>&1 | tee exe.log
           cp out/RatioBackup-PC.exe RatioBackup-PC.exe
       - name: Zusammenfassung

@@ -5,7 +5,7 @@
   <Application.Resources>
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
 
-    <Style x:Key="Card" TargetType="Border">
+    <Style x:Key="CardBox" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource Card}" />
       <Setter Property="CornerRadius" Value="14" />
       <Setter Property="Padding" Value="22" />
@@ -65,7 +65,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
-    <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Secondary}">
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource Secondary}">
       <Setter Property="Foreground" Value="{DynamicResource Danger}" />
     </Style>
 

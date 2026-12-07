@@ -6,7 +6,7 @@
   <StackPanel Margin="28">
     <TextBlock Text="Handy koppeln" Style="{StaticResource H1}" FontSize="24" />
     <TextBlock Text="Öffne RatioBackup auf dem Handy → „PC suchen“ und gib diesen Code ein:" Style="{StaticResource Body}" Foreground="{DynamicResource Muted}" Margin="0,6,0,14" />
-    <Border Style="{StaticResource Card}" HorizontalAlignment="Stretch">
+    <Border Style="{StaticResource CardBox}" HorizontalAlignment="Stretch">
       <StackPanel HorizontalAlignment="Center">
         <TextBlock x:Name="CodeText" FontSize="48" FontWeight="Bold" Foreground="{DynamicResource Fg}" HorizontalAlignment="Center" FontFamily="Consolas" />
         <TextBlock x:Name="VerifyText" Style="{StaticResource Label}" HorizontalAlignment="Center" FontSize="13" Margin="0,6,0,0" />

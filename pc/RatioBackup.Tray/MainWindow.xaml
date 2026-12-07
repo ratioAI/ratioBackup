@@ -70,7 +70,7 @@
 
           <Grid Margin="0,0,0,16">
             <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <Border Style="{StaticResource Card}">
+            <Border Style="{StaticResource CardBox}">
               <DockPanel>
                 <Grid Width="168" Height="168" DockPanel.Dock="Left" Margin="0,0,28,0">
                   <local:Ring x:Name="RunRing" Thickness="14" Track="{DynamicResource Line}" Fill="{DynamicResource Accent}" />
@@ -90,7 +90,7 @@
                 </StackPanel>
               </DockPanel>
             </Border>
-            <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Border Grid.Column="2" Style="{StaticResource CardBox}">
               <StackPanel>
                 <TextBlock Text="Speicher" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12" />
                 <StackPanel Orientation="Horizontal">
@@ -108,12 +108,12 @@
           </Grid>
 
           <UniformGrid Columns="3" Margin="-8,0,-8,16">
-            <Border Style="{StaticResource Card}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Letzte erfolgreiche Sicherung" Style="{StaticResource Label}" /><TextBlock x:Name="CardLast" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
-            <Border Style="{StaticResource Card}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Gesichert" Style="{StaticResource Label}" /><TextBlock x:Name="CardMirror" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
-            <Border Style="{StaticResource Card}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Zeitplan" Style="{StaticResource Label}" /><TextBlock Text="Am Handy einstellbar" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
+            <Border Style="{StaticResource CardBox}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Letzte erfolgreiche Sicherung" Style="{StaticResource Label}" /><TextBlock x:Name="CardLast" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
+            <Border Style="{StaticResource CardBox}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Gesichert" Style="{StaticResource Label}" /><TextBlock x:Name="CardMirror" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
+            <Border Style="{StaticResource CardBox}" Margin="8,0" Padding="22,16"><StackPanel><TextBlock Text="Zeitplan" Style="{StaticResource Label}" /><TextBlock Text="Am Handy einstellbar" FontSize="18" FontWeight="Bold" /></StackPanel></Border>
           </UniformGrid>
 
-          <Border Style="{StaticResource Card}" Padding="22,16">
+          <Border Style="{StaticResource CardBox}" Padding="22,16">
             <StackPanel>
               <DockPanel Margin="0,0,0,8">
                 <Button DockPanel.Dock="Right" Content="Alle anzeigen" Style="{StaticResource Secondary}" Height="28" Click="ShowHistory_Click" />
@@ -142,12 +142,12 @@
               <TextBlock x:Name="ReviewText" Foreground="{DynamicResource WarnFg}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0" />
             </DockPanel>
           </Border>
-          <Border Style="{StaticResource Card}" Padding="20,10,20,14">
+          <Border Style="{StaticResource CardBox}" Padding="20,10,20,14">
             <StackPanel>
               <DockPanel Margin="0,4,0,6">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                   <Button x:Name="RestoreSelected" Content="Auswahl wiederherstellen" Style="{StaticResource Primary}" Margin="0,0,8,0" Click="RestoreSelected_Click" />
-                  <Button x:Name="DeleteSelected" Content="Endgültig löschen" Style="{StaticResource Danger}" Click="DeleteSelected_Click" />
+                  <Button x:Name="DeleteSelected" Content="Endgültig löschen" Style="{StaticResource DangerButton}" Click="DeleteSelected_Click" />
                 </StackPanel>
                 <TextBlock x:Name="TrashSummary" Style="{StaticResource Label}" FontSize="13" VerticalAlignment="Center" />
               </DockPanel>
@@ -162,7 +162,7 @@
             <TextBlock Text="Letzte 100 Läufe" Style="{StaticResource Label}" FontSize="13" />
             <TextBlock Text="Verlauf" Style="{StaticResource H1}" />
           </StackPanel>
-          <Border Style="{StaticResource Card}" Padding="22,10">
+          <Border Style="{StaticResource CardBox}" Padding="22,10">
             <StackPanel x:Name="HistoryList" />
           </Border>
         </StackPanel>
@@ -173,7 +173,7 @@
             <TextBlock x:Name="SettingsVersion" Style="{StaticResource Label}" FontSize="13" />
             <TextBlock Text="Einstellungen" Style="{StaticResource H1}" />
           </StackPanel>
-          <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+          <Border Style="{StaticResource CardBox}" Margin="0,0,0,12">
             <StackPanel>
               <TextBlock Text="Ablageordner" FontSize="14" FontWeight="SemiBold" />
               <DockPanel Margin="0,8,0,0">
@@ -182,7 +182,7 @@
               </DockPanel>
             </StackPanel>
           </Border>
-          <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+          <Border Style="{StaticResource CardBox}" Margin="0,0,0,12">
             <StackPanel>
               <TextBlock Text="Speicherlimit" FontSize="14" FontWeight="SemiBold" />
               <TextBlock Text="Ist es erreicht, wird erst der Papierkorb geleert, dann pausiert die Sicherung." Style="{StaticResource Label}" Margin="0,4,0,8" />
@@ -194,13 +194,13 @@
               </StackPanel>
             </StackPanel>
           </Border>
-          <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+          <Border Style="{StaticResource CardBox}" Margin="0,0,0,12">
             <StackPanel>
               <CheckBox x:Name="SetAutostart" Content="Mit Windows starten (im Hintergrund)" Click="Autostart_Click" FontSize="14" />
               <TextBlock Text="Empfohlen: Nur so kann das Handy abends sichern, ohne dass du das Programm öffnest." Style="{StaticResource Label}" Margin="22,4,0,0" />
             </StackPanel>
           </Border>
-          <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+          <Border Style="{StaticResource CardBox}" Margin="0,0,0,12">
             <DockPanel>
               <Button DockPanel.Dock="Right" Content="Handy neu koppeln" Style="{StaticResource Secondary}" VerticalAlignment="Center" Click="Pair_Click" />
               <StackPanel>
@@ -209,7 +209,7 @@
               </StackPanel>
             </DockPanel>
           </Border>
-          <Border Style="{StaticResource Card}">
+          <Border Style="{StaticResource CardBox}">
             <DockPanel>
               <Button x:Name="CheckUpdateButton" DockPanel.Dock="Right" Content="Nach Updates suchen" Style="{StaticResource Secondary}" VerticalAlignment="Center" Click="CheckUpdate_Click" />
               <StackPanel>
