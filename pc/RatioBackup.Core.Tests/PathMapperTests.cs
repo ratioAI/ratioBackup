@@ -54,5 +54,43 @@ public class PathMapperTests
     [InlineData("a\nb", "a%0Ab")]
     public void ToFolderName_IsSingleSafeSegment(string name, string expected) => Assert.Equal(expected, PathMapper.ToFolderName(name));
 
+    private static readonly string Backup = Path.Combine(Path.GetTempPath(), "Backup");
+
+    [Fact]
+    public void CombineInside_AcceptsNestedPath() =>
+        Assert.Equal(Path.Combine(Backup, "DCIM", "a.jpg"), PathMapper.CombineInside(Backup, Path.Combine("DCIM", "a.jpg")));
+
+    [Fact]
+    public void CombineInside_AcceptsDriveRoot()
+    {
+        var driveRoot = Path.GetPathRoot(Path.GetTempPath())!;
+        Assert.Equal(Path.Combine(driveRoot, "a.jpg"), PathMapper.CombineInside(driveRoot, "a.jpg"));
+    }
+
+    public static TheoryData<string> PathsLeavingBackup => new()
+    {
+        Path.Combine("..", "Backup2", "a.jpg"),   // gleicher Anfang, anderer Ordner
+        Path.Combine("DCIM", "..", "..", "a.jpg"),
+        Path.Combine(Path.GetTempPath(), "a.jpg"),
+        "..",
+        ".",
+        "",
+    };
+
+    [Theory, MemberData(nameof(PathsLeavingBackup))]
+    public void CombineInside_RejectsPathsLeavingFolder(string relative) =>
+        Assert.Throws<ArgumentException>(() => PathMapper.CombineInside(Backup, relative));
+
+    [Theory]
+    [InlineData(@"C:\a.jpg")]
+    [InlineData(@"\\server\share\a.jpg")]
+    [InlineData(@"C:a.jpg")]
+    [InlineData(@"\a.jpg")]
+    public void CombineInside_RejectsWindowsSpecialPaths(string relative)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.Throws<ArgumentException>(() => PathMapper.CombineInside(@"D:\Backup", relative));
+    }
+
     [Fact] public void AcceptsNormal() => Assert.True(PathMapper.IsSafe("Android/media/com.whatsapp/WhatsApp/Media/a.jpg"));
 }

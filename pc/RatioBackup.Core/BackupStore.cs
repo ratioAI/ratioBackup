@@ -76,7 +76,7 @@ public sealed class BackupStore
     public BackupStore(string root, string deviceName, Func<DateTime> utcNow)
     {
         _root = root;
-        _deviceDir = Path.Combine(root, DeviceFolderName(deviceName));
+        _deviceDir = PathMapper.CombineInside(root, DeviceFolderName(deviceName));
         _metaDir = Path.Combine(root, MetaFolder);
         _partsDir = Path.Combine(_metaDir, "parts");
         _trashDir = Path.Combine(root, TrashFolder);
@@ -103,10 +103,10 @@ public sealed class BackupStore
     {
         var e = _state.Trash.FirstOrDefault(t => t.Id == id);
         if (e is null) return false;
-        var source = Path.Combine(_trashDir, e.Day, Native(e.Stored));
+        var source = TrashPath(e.Day, e.Stored);
         if (!File.Exists(source)) { _state.Trash.Remove(e); Save(); Refresh(); return false; }
         var stored = UniqueStored(e.Stored, avoidDiskFiles: true);
-        var target = Path.Combine(_deviceDir, Native(stored));
+        var target = MirrorPath(stored);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -129,7 +129,7 @@ public sealed class BackupStore
         var set = ids.ToHashSet();
         foreach (var e in _state.Trash.Where(t => set.Contains(t.Id)).ToList())
         {
-            try { File.Delete(Path.Combine(_trashDir, e.Day, Native(e.Stored))); }
+            try { File.Delete(TrashPath(e.Day, e.Stored)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
             _state.Trash.Remove(e);
         }
@@ -150,7 +150,7 @@ public sealed class BackupStore
         foreach (var f in onPhone.Values)
         {
             if (_state.Index.TryGetValue(f.Path, out var e) && e.Size == f.Size && e.MtimeMs == f.MtimeMs
-                && File.Exists(Path.Combine(_deviceDir, Native(e.Stored))))
+                && File.Exists(MirrorPath(e.Stored)))
                 continue;
             needed.Add(new NeededFile(f.Path, PartOffset(f.Path, f.Size, f.MtimeMs)));
         }
@@ -234,7 +234,7 @@ public sealed class BackupStore
             }
 
             var stored = _state.Index.TryGetValue(path, out var existing) ? existing.Stored : StoredPathFor(path);
-            var target = Path.Combine(_deviceDir, Native(stored));
+            var target = MirrorPath(stored);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Move(part, target, overwrite: true);
             File.Delete(part + ".json");
@@ -350,6 +350,11 @@ public sealed class BackupStore
     /// <summary>Index speichert Windows-Pfade ('\\'); für das laufende System umwandeln.</summary>
     private static string Native(string stored) => stored.Replace('\\', Path.DirectorySeparatorChar);
 
+    // Ablagepfade stammen aus dem Index; auch ein manipulierter Index darf nicht aus Spiegel oder Papierkorb hinausführen.
+    private string MirrorPath(string stored) => PathMapper.CombineInside(_deviceDir, Native(stored));
+
+    private string TrashPath(string day, string stored) => PathMapper.CombineInside(_trashDir, Path.Combine(day, Native(stored)));
+
     private static bool UnderRoot(string path, string root) =>
         path.StartsWith(root + "/", StringComparison.Ordinal);
 
@@ -392,7 +397,7 @@ public sealed class BackupStore
     private string UniqueStored(string rel, bool avoidDiskFiles)
     {
         var taken = new HashSet<string>(_state.Index.Values.Select(v => v.Stored).Concat(_state.Kept.Select(k => k.Stored)), StringComparer.OrdinalIgnoreCase);
-        bool Free(string c) => !taken.Contains(c) && (!avoidDiskFiles || !File.Exists(Path.Combine(_deviceDir, Native(c))));
+        bool Free(string c) => !taken.Contains(c) && (!avoidDiskFiles || !File.Exists(MirrorPath(c)));
         if (Free(rel)) return rel;
         var slash = rel.LastIndexOf('\\');
         var dir = slash >= 0 ? rel[..(slash + 1)] : "";
@@ -410,10 +415,10 @@ public sealed class BackupStore
     private void MoveToTrash(string phonePath)
     {
         if (!_state.Index.Remove(phonePath, out var e)) return;
-        var source = Path.Combine(_deviceDir, Native(e.Stored));
+        var source = MirrorPath(e.Stored);
         if (!File.Exists(source)) return;
         var day = _utcNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var target = Path.Combine(_trashDir, day, Native(e.Stored));
+        var target = TrashPath(day, e.Stored);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);

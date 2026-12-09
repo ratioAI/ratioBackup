@@ -37,6 +37,19 @@ public static class PathMapper
         return string.Join('\\', phonePath.Split('/').Select(EscapeSegment));
     }
 
+    /// <summary>Voller Pfad von <paramref name="relative"/> unter <paramref name="folder"/>; wirft, wenn er den Ordner verlässt.</summary>
+    /// <remarks>Verglichen wird mit abschließendem Trenner, sonst gälte "C:\Backup2" als Teil von "C:\Backup".</remarks>
+    public static string CombineInside(string folder, string relative)
+    {
+        var root = Path.GetFullPath(folder);
+        if (!Path.EndsInDirectorySeparator(root)) root += Path.DirectorySeparatorChar;
+        var full = Path.GetFullPath(Path.Combine(root, relative));
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!full.StartsWith(root, comparison) || full.Length == root.Length)
+            throw new ArgumentException($"Pfad liegt außerhalb von {folder}: {relative}", nameof(relative));
+        return full;
+    }
+
     /// <summary>Ein einzelner sicherer Ordnername, z. B. aus dem Gerätenamen, den das Handy beim Koppeln schickt.</summary>
     public static string ToFolderName(string name)
     {
