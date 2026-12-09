@@ -40,24 +40,24 @@ class BackupRunner(
             val byPath = result.files.associateBy { it.path }
             val manifest = api.manifest(result.roots, result.files)
             val todo = manifest.needed.mapNotNull { n -> byPath[n.path]?.let { it to n.offset } }
-            val t = ProgressTracker(todo.size, todo.sumOf { (e, o) -> (e.size - o).coerceAtLeast(0) }, nowMs)
+            val tracker = ProgressTracker(todo.size, todo.sumOf { (e, o) -> (e.size - o).coerceAtLeast(0) }, nowMs)
             var uploaded = 0
             var skipped = 0
-            onProgress(t.snapshot())
+            onProgress(tracker.snapshot())
             for ((entry, offset) in todo) {
-                t.fileStarted(entry.path)
-                onProgress(t.snapshot())
-                val before = t.snapshot().doneBytes
-                when (uploadOne(entry, offset) { n -> t.addBytes(n); emit(t, onProgress) }) {
+                tracker.fileStarted(entry.path)
+                onProgress(tracker.snapshot())
+                val before = tracker.snapshot().doneBytes
+                when (uploadOne(entry, offset) { n -> tracker.addBytes(n); emit(tracker, onProgress) }) {
                     Step.Done -> uploaded++
                     Step.Skipped -> {
                         skipped++
-                        t.dropBytes((entry.size - offset) - (t.snapshot().doneBytes - before))
+                        tracker.dropBytes((entry.size - offset) - (tracker.snapshot().doneBytes - before))
                     }
                     Step.QuotaFull -> return RunOutcome.QuotaFull
                 }
-                t.fileDone()
-                onProgress(t.snapshot())
+                tracker.fileDone()
+                onProgress(tracker.snapshot())
             }
             api.complete()
             return RunOutcome.Success(uploaded, skipped)
@@ -70,11 +70,11 @@ class BackupRunner(
         }
     }
 
-    private fun emit(t: ProgressTracker, onProgress: (Progress) -> Unit) {
+    private fun emit(tracker: ProgressTracker, onProgress: (Progress) -> Unit) {
         val now = nowMs()
         if (now - lastEmit >= EMIT_MS) {
             lastEmit = now
-            onProgress(t.snapshot())
+            onProgress(tracker.snapshot())
         }
     }
 
@@ -83,7 +83,7 @@ class BackupRunner(
     private suspend fun uploadOne(entry: FileEntry, startOffset: Long, onBytes: (Long) -> Unit): Step {
         var offset = startOffset
         repeat(MAX_ATTEMPTS) {
-            val r = try {
+            val result = try {
                 api.upload(open(entry), entry, offset, onBytes)
             } catch (e: PcErrorException) {
                 // Token ungültig: alle weiteren Dateien würden auch scheitern – Lauf abbrechen.
@@ -94,13 +94,13 @@ class BackupRunner(
             } catch (e: FileChangedException) {
                 return Step.Skipped
             }
-            when (r) {
+            when (result) {
                 UploadResult.Done -> return Step.Done
                 UploadResult.QuotaFull -> return Step.QuotaFull
                 // Datei hat sich während des Hochladens geändert: beim nächsten Lauf neu.
                 UploadResult.Corrupt -> return Step.Skipped
-                is UploadResult.WrongOffset -> offset = r.offset
-                is UploadResult.Partial -> offset = r.offset
+                is UploadResult.WrongOffset -> offset = result.offset
+                is UploadResult.Partial -> offset = result.offset
             }
         }
         return Step.Skipped

@@ -188,8 +188,8 @@ public sealed class HttpsTests : IDisposable
     [Fact]
     public async Task Https_ServesWithPinnedCertificate()
     {
-        var cert = CertificateManager.LoadOrCreate(_root);
-        var fp = CertificateManager.Fingerprint(cert);
+        var cert = ServerCertificate.LoadOrCreate(_root);
+        var fp = ServerCertificate.Fingerprint(cert);
         var store = new BackupStore(Path.Combine(_root, "data"), "X", () => DateTime.UtcNow);
         var pairing = new PairingService(new Settings(), fp, () => DateTime.UtcNow);
         var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);

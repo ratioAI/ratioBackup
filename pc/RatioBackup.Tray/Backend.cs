@@ -40,8 +40,8 @@ internal sealed class Backend : IDisposable
 
     public void Start()
     {
-        var cert = CertificateManager.LoadOrCreate(SettingsDir);
-        Fingerprint = CertificateManager.Fingerprint(cert);
+        var cert = ServerCertificate.LoadOrCreate(SettingsDir);
+        Fingerprint = ServerCertificate.Fingerprint(cert);
 
         Store = new BackupStore(Settings.StorageRoot!, Settings.DeviceName, () => DateTime.UtcNow) { QuotaBytes = Settings.QuotaGb * GiB };
         Store.Changed += () => Changed?.Invoke();
@@ -93,16 +93,16 @@ internal sealed class Backend : IDisposable
     public async Task InstallUpdateAsync(IProgress<double> progress)
     {
         if (Update is null || Environment.ProcessPath is not { } exe) return;
-        var tmp = exe + ".download";
+        var downloadPath = exe + ".download";
         try
         {
-            await new UpdateChecker(Http).DownloadExeAsync(Update, tmp, progress);
+            await new UpdateChecker(Http).DownloadExeAsync(Update, downloadPath, progress);
             Store?.Flush();
-            SelfUpdater.ApplyUpdate(exe, tmp);
+            SelfUpdater.ApplyUpdate(exe, downloadPath);
         }
         catch
         {
-            try { File.Delete(tmp); } catch { }
+            try { File.Delete(downloadPath); } catch { }
             throw;
         }
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--after-update") { UseShellExecute = true });

@@ -6,10 +6,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Zeitplan: täglich ab 20:00, alle 5 Minuten bis 20:30, sonst am nächsten Tag. */
+/** Zeitplan: täglich ab der eingestellten Startzeit (Standard 20:00) alle 5 Minuten, 30 Minuten lang; sonst am nächsten Tag. */
 object Schedule {
     val START: LocalTime = LocalTime.of(20, 0)
-    val END: LocalTime = LocalTime.of(20, 30)
     val RETRY: Duration = Duration.ofMinutes(5)
     val WINDOW: Duration = Duration.ofMinutes(30)
     val STALE: Duration = Duration.ofDays(3)
