@@ -5,12 +5,11 @@ namespace RatioBackup.Core;
 /// <summary>Übersetzt Handy-Pfade (mit '/') in sichere relative Windows-Pfade.</summary>
 public static class PathMapper
 {
-    private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "CON", "PRN", "AUX", "NUL",
-        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
-    };
+    // Windows zählt auch hochgestellte Ziffern als Ziffern: COM¹ ist ein Gerät wie COM1.
+    private static readonly HashSet<string> ReservedNames = new(
+        new[] { "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$" }
+            .Concat(from port in new[] { "COM", "LPT" } from digit in "0123456789¹²³" select port + digit),
+        StringComparer.OrdinalIgnoreCase);
 
     private const string Invalid = "<>:\"\\|?*%";
 
@@ -40,8 +39,9 @@ public static class PathMapper
             sb.Append(Invalid.Contains(c) ? Hex(c) : c.ToString());
 
         var result = sb.ToString();
-        var stem = result.Split('.')[0];
-        if (Reserved.Contains(stem))
+        // Ältere Windows-Versionen ignorieren Leerzeichen vor der Endung: "CON .txt" ist dort CON.
+        var stem = result.Split('.')[0].TrimEnd(' ');
+        if (ReservedNames.Contains(stem))
             result = Hex(result[0]) + result[1..];
 
         var last = result[^1];
