@@ -295,7 +295,7 @@ public sealed class BackupStore
         return _snapshot with { QuotaBytes = QuotaBytes };
     }
 
-    /// <summary>Ein Lauf ohne Aktivität seit 2 Minuten gilt als unterbrochen (Handy weg, WLAN aus).</summary>
+    /// <summary>Ein Lauf ohne Aktivität länger als <see cref="RunTimeout"/> gilt als unterbrochen (Handy weg, WLAN aus).</summary>
     private void CheckTimeout()
     {
         var snap = _snapshot.Run;
