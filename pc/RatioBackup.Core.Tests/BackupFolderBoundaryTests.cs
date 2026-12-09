@@ -1,8 +1,9 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 
 namespace RatioBackup.Core.Tests;
 
-/// <summary>Nichts, was vom Handy kommt, darf außerhalb des Sicherungsordners schreiben oder löschen.</summary>
+/// <summary>Die Ablage schreibt, verschiebt und löscht nur innerhalb des Sicherungsordners.</summary>
 public sealed class BackupFolderBoundaryTests : IDisposable
 {
     private readonly string _outer = Path.Combine(Path.GetTempPath(), "rbb-" + Guid.NewGuid().ToString("N"));
@@ -120,5 +121,66 @@ public sealed class BackupFolderBoundaryTests : IDisposable
         var s = new BackupStore(_root, "Xiaomi 18 Pro", () => _now);
         await Put(s, "DCIM/a.jpg", new byte[] { 1 });
         Assert.True(File.Exists(Path.Combine(_root, "Xiaomi 18 Pro", "DCIM", "a.jpg")));
+    }
+
+    // Ohne Administratorrechte erlaubt Windows nur Junctions; die folgen genauso aus dem Ordner hinaus.
+    private static void CreateDirectoryLink(string link, string target)
+    {
+        try
+        {
+            Directory.CreateSymbolicLink(link, target);
+        }
+        catch (Exception e) when (OperatingSystem.IsWindows() && e is IOException or UnauthorizedAccessException)
+        {
+            using var mklink = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+                { UseShellExecute = false, CreateNoWindow = true })!;
+            mklink.WaitForExit();
+        }
+        Assert.NotNull(new DirectoryInfo(link).LinkTarget);
+    }
+
+    private string PlantForeignFolder()
+    {
+        var foreign = Path.Combine(_outer, "fremd");
+        Directory.CreateDirectory(Path.Combine(foreign, "2020-01-01"));
+        Directory.CreateDirectory(Path.Combine(foreign, "Notizen"));
+        File.WriteAllText(Path.Combine(foreign, "2020-01-01", "alt.txt"), "wichtig");
+        File.WriteAllText(Path.Combine(foreign, "Notizen", "notiz.txt"), "wichtig");
+        return foreign;
+    }
+
+    private static int FileCount(string dir) => Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Count();
+
+    [Fact]
+    public void TrashFolderAsLink_ExpiryDoesNotDeleteOutside()
+    {
+        var foreign = PlantForeignFolder();
+        Directory.CreateDirectory(_root);
+        CreateDirectoryLink(Path.Combine(_root, "_Papierkorb"), foreign);
+        new BackupStore(_root, "Xiaomi 18 Pro", () => _now).Complete();
+        Assert.Equal(2, FileCount(foreign));
+    }
+
+    [Fact]
+    public async Task TrashFolderAsLink_QuotaPurgeDoesNotDeleteOutside()
+    {
+        var foreign = PlantForeignFolder();
+        Directory.CreateDirectory(_root);
+        CreateDirectoryLink(Path.Combine(_root, "_Papierkorb"), foreign);
+        var s = new BackupStore(_root, "Xiaomi 18 Pro", () => _now) { QuotaBytes = 10 };
+        await Put(s, "DCIM/gross.jpg", new byte[20]);
+        Assert.Equal(2, FileCount(foreign));
+    }
+
+    [Fact]
+    public void DayFolderAsLink_ExpiryRemovesOnlyTheLink()
+    {
+        var foreign = PlantForeignFolder();
+        var trash = Path.Combine(_root, "_Papierkorb");
+        Directory.CreateDirectory(trash);
+        CreateDirectoryLink(Path.Combine(trash, "2020-01-02"), foreign);
+        new BackupStore(_root, "Xiaomi 18 Pro", () => _now).Complete();
+        Assert.False(Directory.Exists(Path.Combine(trash, "2020-01-02")));
+        Assert.Equal(2, FileCount(foreign));
     }
 }

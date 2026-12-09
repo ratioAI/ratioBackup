@@ -435,14 +435,16 @@ public sealed class BackupStore
 
     private void PurgeTrash(bool all)
     {
-        if (!Directory.Exists(_trashDir)) return;
+        // Ein Papierkorb als Symlink oder Junction zeigt woandershin: dort wird nichts gelöscht.
+        if (!Directory.Exists(_trashDir) || new DirectoryInfo(_trashDir).LinkTarget is not null) return;
         var cutoff = _utcNow().Date.AddDays(-TrashDays);
         foreach (var dir in Directory.GetDirectories(_trashDir))
         {
-            var ok = DateTime.TryParseExact(Path.GetFileName(dir), "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            var isDayFolder = DateTime.TryParseExact(Path.GetFileName(dir), "yyyy-MM-dd", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out var date);
-            if (all || (ok && date < cutoff))
+            if (all || (isDayFolder && date < cutoff))
             {
+                // Folgt keinen Verknüpfungen: Ein verlinkter Tagesordner verliert nur die Verknüpfung, nicht das Ziel.
                 Directory.Delete(dir, recursive: true);
                 var day = Path.GetFileName(dir);
                 _state.Trash.RemoveAll(t => t.Day == day);
