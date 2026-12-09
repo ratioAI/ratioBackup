@@ -31,9 +31,9 @@ object Pairing {
             client.newCall(req).execute().use { res ->
                 if (res.code == 403) throw PairingException("Falscher oder abgelaufener Code")
                 if (!res.isSuccessful) throw PairingException("PC antwortet mit Fehler ${res.code}")
-                val r = json.decodeFromString(PairResponse.serializer(), res.body!!.string())
-                if (!verifyProof(code, fingerprint, r.proof)) throw PairingException("Unbekannter PC – bitte erneut versuchen")
-                r.token
+                val reply = json.decodeFromString(PairResponse.serializer(), res.body!!.string())
+                if (!verifyProof(code, fingerprint, reply.proof)) throw PairingException("Unbekannter PC – bitte erneut versuchen")
+                reply.token
             }
         }
 

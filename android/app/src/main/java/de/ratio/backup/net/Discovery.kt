@@ -32,8 +32,8 @@ class Discovery(private val context: Context) {
                 } catch (e: SocketTimeoutException) {
                     return@withContext null
                 }
-                val r = json.decodeFromString(Reply.serializer(), String(packet.data, 0, packet.length, Charsets.UTF_8))
-                PcInfo(packet.address.hostAddress ?: return@withContext null, r.port, r.name, r.fingerprint)
+                val reply = json.decodeFromString(Reply.serializer(), String(packet.data, 0, packet.length, Charsets.UTF_8))
+                PcInfo(packet.address.hostAddress ?: return@withContext null, reply.port, reply.name, reply.fingerprint)
             }
         } catch (e: Exception) {
             null
