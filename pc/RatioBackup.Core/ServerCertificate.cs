@@ -4,7 +4,7 @@ using System.Security.Cryptography.X509Certificates;
 namespace RatioBackup.Core;
 
 /// <summary>Selbstsigniertes Server-Zertifikat; das Handy pinnt dessen SHA-256-Fingerabdruck.</summary>
-public static class CertificateManager
+public static class ServerCertificate
 {
     public static X509Certificate2 LoadOrCreate(string dir)
     {

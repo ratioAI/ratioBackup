@@ -117,14 +117,14 @@ public sealed class CertificateTests : IDisposable
     [Fact]
     public void Certificate_PersistsSameFingerprint()
     {
-        var a = CertificateManager.Fingerprint(CertificateManager.LoadOrCreate(_dir));
-        var b = CertificateManager.Fingerprint(CertificateManager.LoadOrCreate(_dir));
+        var a = ServerCertificate.Fingerprint(ServerCertificate.LoadOrCreate(_dir));
+        var b = ServerCertificate.Fingerprint(ServerCertificate.LoadOrCreate(_dir));
         Assert.Equal(a, b);
         Assert.Matches("^[0-9a-f]{64}$", a);
     }
 
     [Fact]
-    public void Certificate_HasPrivateKey() => Assert.True(CertificateManager.LoadOrCreate(_dir).HasPrivateKey);
+    public void Certificate_HasPrivateKey() => Assert.True(ServerCertificate.LoadOrCreate(_dir).HasPrivateKey);
 }
 
 public sealed class SettingsTests : IDisposable
