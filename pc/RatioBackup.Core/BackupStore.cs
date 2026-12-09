@@ -16,6 +16,7 @@ public sealed class BackupStore
     public const double MassDeletionShare = 0.2;
     public const double WarnShare = 0.9;
     private const string TrashFolder = "_Papierkorb";
+    private const string MetaFolder = ".ratiobackup";
 
     private sealed record IndexEntry(string Stored, long Size, long MtimeMs);
     private sealed record PartMeta(long Size, long MtimeMs);
@@ -75,8 +76,8 @@ public sealed class BackupStore
     public BackupStore(string root, string deviceName, Func<DateTime> utcNow)
     {
         _root = root;
-        _deviceDir = Path.Combine(root, deviceName);
-        _metaDir = Path.Combine(root, ".ratiobackup");
+        _deviceDir = Path.Combine(root, DeviceFolderName(deviceName));
+        _metaDir = Path.Combine(root, MetaFolder);
         _partsDir = Path.Combine(_metaDir, "parts");
         _trashDir = Path.Combine(root, TrashFolder);
         _statePath = Path.Combine(_metaDir, "index.json");
@@ -330,6 +331,15 @@ public sealed class BackupStore
     }
 
     // ---- intern ----
+
+    /// <summary>Der Gerätename kommt beim Koppeln vom Handy: nur als einzelner Ordner, nie als Papierkorb oder Verwaltungsordner.</summary>
+    private static string DeviceFolderName(string deviceName)
+    {
+        var folder = PathMapper.ToFolderName(deviceName);
+        var isInternal = folder.Equals(TrashFolder, StringComparison.OrdinalIgnoreCase)
+            || folder.Equals(MetaFolder, StringComparison.OrdinalIgnoreCase);
+        return isInternal ? "Gerät " + folder : folder;
+    }
 
     private T WithLock<T>(Func<T> f)
     {

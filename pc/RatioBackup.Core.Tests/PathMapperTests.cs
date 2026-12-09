@@ -45,5 +45,14 @@ public class PathMapperTests
     [InlineData("DCIM/")]
     public void RejectsUnsafe(string p) => Assert.False(PathMapper.IsSafe(p));
 
+    [Theory]
+    [InlineData("Xiaomi 18 Pro", "Xiaomi 18 Pro")]
+    [InlineData("..", ".%2E")]
+    [InlineData("../x", "..%2Fx")]
+    [InlineData(@"C:\Windows", @"C%3A%5CWindows")]
+    [InlineData("NUL", "%4EUL")]
+    [InlineData("a\nb", "a%0Ab")]
+    public void ToFolderName_IsSingleSafeSegment(string name, string expected) => Assert.Equal(expected, PathMapper.ToFolderName(name));
+
     [Fact] public void AcceptsNormal() => Assert.True(PathMapper.IsSafe("Android/media/com.whatsapp/WhatsApp/Media/a.jpg"));
 }

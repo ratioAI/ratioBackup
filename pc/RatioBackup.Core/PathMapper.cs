@@ -11,20 +11,25 @@ public static class PathMapper
             .Concat(from port in new[] { "COM", "LPT" } from digit in "0123456789¹²³" select port + digit),
         StringComparer.OrdinalIgnoreCase);
 
-    private const string Invalid = "<>:\"\\|?*%";
+    // '%' gehört dazu, damit die Maskierung eindeutig bleibt; '/' kommt nur in Ordnernamen vor.
+    private const string Invalid = "<>:\"/\\|?*%";
 
     public static bool IsSafe(string phonePath)
     {
         if (string.IsNullOrEmpty(phonePath) || phonePath.StartsWith('/') || phonePath.Contains('\\'))
             return false;
-        foreach (var part in phonePath.Split('/'))
+        var parts = phonePath.Split('/');
+        if (StartsWithDriveLetter(parts[0])) return false;
+        foreach (var part in parts)
         {
             if (part.Length == 0 || part == "." || part == "..") return false;
             if (part.Any(c => c < 0x20)) return false;
-            if (part.Length >= 2 && part[1] == ':' && char.IsLetter(part[0]) && part == phonePath.Split('/')[0]) return false;
         }
         return true;
     }
+
+    private static bool StartsWithDriveLetter(string segment) =>
+        segment.Length >= 2 && segment[1] == ':' && char.IsLetter(segment[0]);
 
     public static string ToWindowsRelative(string phonePath)
     {
@@ -32,11 +37,18 @@ public static class PathMapper
         return string.Join('\\', phonePath.Split('/').Select(EscapeSegment));
     }
 
+    /// <summary>Ein einzelner sicherer Ordnername, z. B. aus dem Gerätenamen, den das Handy beim Koppeln schickt.</summary>
+    public static string ToFolderName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) throw new ArgumentException("Leerer Ordnername", nameof(name));
+        return EscapeSegment(name);
+    }
+
     private static string EscapeSegment(string segment)
     {
         var sb = new StringBuilder(segment.Length);
         foreach (var c in segment)
-            sb.Append(Invalid.Contains(c) ? Hex(c) : c.ToString());
+            sb.Append(c < 0x20 || Invalid.Contains(c) ? Hex(c) : c.ToString());
 
         var result = sb.ToString();
         // Ältere Windows-Versionen ignorieren Leerzeichen vor der Endung: "CON .txt" ist dort CON.
